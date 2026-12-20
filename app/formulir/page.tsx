@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import FormulirClient from "@/components/formulir/FormulirClient";
 import FormulirHeader from "@/components/formulir/FormulirHeader";
 
-const FORM_URL = "https://point-karawang.netlify.app/formulir";
+const FORM_URL = "https://community.pointtrans.web.id/formulir";
 
 export const metadata: Metadata = {
   title: "Formulir Anggota Resmi",

@@ -47,7 +47,7 @@ export default function FormulirOpenGraphImage() {
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#fb923c" }}>
-          <span>point-karawang.netlify.app/formulir</span>
+          <span>community.pointtrans.web.id/formulir</span>
           <span>Solidaritas Tanpa Batas</span>
         </div>
       </div>

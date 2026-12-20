@@ -1,0 +1,13 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[[redirects]]
+  from = "https://point-karawang.netlify.app/*"
+  to = "https://community.pointtrans.web.id/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://point-karawang.netlify.app/*"
+  to = "https://community.pointtrans.web.id/:splat"
+  status = 301
+  force = true

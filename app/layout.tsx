@@ -8,7 +8,7 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const BASE_URL = "https://point-karawang.netlify.app";
+const BASE_URL = "https://community.pointtrans.web.id";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),

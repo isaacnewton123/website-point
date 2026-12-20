@@ -6,7 +6,7 @@ import {
   validasiKolom,
   type KolomWajib,
 } from "@/lib/formulir-validasi";
-import { simpanPendaftar } from "@/lib/neon";
+import { kirimPendaftarKeVps } from "@/lib/point-api";
 
 export const dynamic = "force-dynamic";
 
@@ -57,17 +57,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const hasil = await simpanPendaftar({ nomor, ...isian });
-    return NextResponse.json({
-      ok: true,
-      nomor: hasil.nomor,
-      nama_lengkap: hasil.nama_lengkap,
-      status: hasil.status,
-      sudahDisetujui: hasil.sudahDisetujui,
-      langsungAktif: hasil.langsungAktif,
-    });
+    const { status, data } = await kirimPendaftarKeVps({ nomor, ...isian });
+    return NextResponse.json(data, { status });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Terjadi kesalahan server";
-    return NextResponse.json({ ok: false, error: msg }, { status: 500 });
+    return NextResponse.json({ ok: false, error: msg }, { status: 502 });
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { FiCheck } from "react-icons/fi";
+import { useEffect, useState } from "react";
+import { FiCheck, FiUsers } from "react-icons/fi";
 import {
   FORM_FIELDS,
   FormField,
@@ -16,6 +16,11 @@ const EMPTY_VALUES: FormValues = {
   nomor: "", nama_lengkap: "", tanggal_lahir: "", alamat: "", plat: "", tipe_warna_unit: "",
 };
 
+type RingkasanLive = {
+  aktif_di_grup: number;
+  lengkap: number;
+};
+
 async function postPendaftaran(payload: Record<string, string>): Promise<{ ok: boolean; data: SubmitResponse }> {
   const res = await fetch("/api/formulir", {
     method: "POST",
@@ -26,6 +31,41 @@ async function postPendaftaran(payload: Record<string, string>): Promise<{ ok: b
   return { ok: res.ok && data.ok, data };
 }
 
+function useRingkasanLive() {
+  const [ringkasan, setRingkasan] = useState<RingkasanLive | null>(null);
+  useEffect(() => {
+    let aktif = true;
+    fetch("/api/ringkasan")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { aktif_di_grup?: number; per_status?: { status: string; jumlah: number }[] } | null) => {
+        if (!aktif || !json || typeof json.aktif_di_grup !== "number") return;
+        const lengkap = json.per_status?.find((s) => s.status === "LENGKAP")?.jumlah ?? 0;
+        setRingkasan({ aktif_di_grup: json.aktif_di_grup, lengkap });
+      })
+      .catch(() => undefined);
+    return () => { aktif = false; };
+  }, []);
+  return ringkasan;
+}
+
+function RingkasanBanner({ data }: { data: RingkasanLive | null }) {
+  if (!data) return null;
+  return (
+    <div style={{
+      display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem",
+      padding: "0.7rem 0.95rem", borderRadius: "var(--radius)", marginBottom: "1.1rem",
+      background: "rgba(249,115,22,0.08)", border: "1px solid rgba(249,115,22,0.22)",
+      fontSize: "0.82rem", color: "var(--text-primary)",
+    }}>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontWeight: 600 }}>
+        <FiUsers size={15} color="var(--orange)" />
+        {data.aktif_di_grup} anggota aktif di grup
+      </span>
+      <span style={{ color: "#15803d", fontWeight: 700 }}>{data.lengkap} data lengkap</span>
+    </div>
+  );
+}
+
 function usePendaftaranState() {
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES);
   const [website, setWebsite] = useState("");
@@ -33,10 +73,7 @@ function usePendaftaranState() {
   const [alert, setAlert] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sukses, setSukses] = useState<{
-    nama: string;
-    nomor: string;
-    sudahDisetujui: boolean;
-    langsungAktif: boolean;
+    nama: string; nomor: string; sudahDisetujui: boolean; langsungAktif: boolean;
   } | null>(null);
 
   async function submit(e: React.FormEvent) {
@@ -101,11 +138,13 @@ function RegistrationForm(props: {
 
 export default function FormulirClient() {
   const st = usePendaftaranState();
+  const ringkasan = useRingkasanLive();
 
   return (
     <section style={{ padding: "0 0 5rem", marginTop: "-2.75rem", position: "relative", zIndex: 2 }}>
       <div className="container" style={{ maxWidth: 620 }}>
         <div className="card" style={{ padding: "2rem 1.75rem", boxShadow: "var(--shadow-lg)" }}>
+          <RingkasanBanner data={ringkasan} />
           {st.alert && (
             <div style={{
               padding: "0.85rem 1rem", borderRadius: "var(--radius)", marginBottom: "1.25rem",
